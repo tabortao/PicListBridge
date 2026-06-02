@@ -1,6 +1,6 @@
-# PicListBridge
+# PicListBridge (Rust 版本)
 
-一个用于连接 Marktext 编辑器与 PicList 图床工具的 CLI 桥接程序，支持将本地图片通过 PicList 上传到云端图床。
+一个用于连接 Marktext 编辑器与 PicList 图床工具的 CLI 桥接程序，使用 Rust 编写，支持将本地图片通过 PicList 上传到云端图床。
 
 ## 简介
 
@@ -8,19 +8,32 @@
 
 ### 主要特性
 
-- ✅ **原生 AOT 编译** - 单文件可执行，无需 .NET 运行时
+- ✅ **单文件可执行程序** - 使用 Rust 构建，体积小，无运行时依赖
+- ✅ **跨平台支持** - 支持 Windows、macOS、Linux
+- ✅ **配置文件支持** - 支持 TOML 配置文件和环境变量
+- ✅ **日志记录** - 内置结构化日志，便于调试
 - ✅ **零配置使用** - 开箱即用，仅需 PicList 运行即可
-- ✅ **环境变量支持** - 支持自定义 API 地址、端口和认证密钥
 - ✅ **轻量快速** - 体积小，启动快，响应迅速
-- ✅ **跨平台** - 基于 .NET 10，支持 Windows x64
+
+### 相比 .NET 10 AOT 版本的优势
+
+| 特性 | .NET 10 AOT | Rust 版本 | 优势说明 |
+|------|-------------|-----------|----------|
+| **编译工具链** | 需要 .NET SDK + C++ 工具链 | 只需 Rust 工具链 | Rust 工具链更轻量，安装简单 |
+| **依赖库** | 需 C++ 运行时 (v143) | 纯 Rust，无外部依赖 | 更纯净的构建环境 |
+| **构建速度** | AOT 编译较慢 | 编译速度更快 | 开发迭代效率更高 |
+| **跨平台编译** | 需要各平台 .NET SDK | 使用交叉编译 | 配置简单，产物一致 |
+| **内存占用** | 运行时启动占用更多内存 | 极低内存占用 | 更适合 CLI 工具场景 |
+| **二进制体积** | 3-5 MB | 2-3 MB | 体积更小，便于分发 |
+| **生态纯度** | 依赖 Windows 生态 | 纯 Rust 生态 | 更符合开源精神 |
+| **启动速度** | 较快 | 极快 | Rust 零成本抽象，启动更快 |
 
 ## 系统要求
 
-| 组件           | 要求                |
-| ------------ | ----------------- |
-| **操作系统**     | Windows 10/11 x64 |
-| **PicList**  | 已安装并运行，HTTP 服务已启用 |
-| **.NET 运行时** | 不需要（AOT 编译版本）     |
+| 组件        | 要求                      |
+| ----------- | ------------------------- |
+| **操作系统** | Windows 10/11 x64, macOS, Linux |
+| **PicList** | 已安装并运行，HTTP 服务已启用 |
 
 ## 使用方法
 
@@ -40,10 +53,10 @@
 1. 打开 Marktext → 文件 → 偏好设置 → 图像
 2. 选择「上传图片」选项
 3. 上传服务选择 **Custom Command**
-4. 命令输入框填入 PicListBridge.exe 的完整路径：
+4. 命令输入框填入 piclist-bridge 的完整路径：
 
 ```
-C:\Path\To\PicListBridge.exe
+C:\Path\To\piclist-bridge.exe
 ```
 
 > ⚠️ **注意**：Marktext 只接受单一路径，不支持带参数的命令。
@@ -60,10 +73,22 @@ C:\Path\To\PicListBridge.exe
 
 ```powershell
 # 基本用法
-PicListBridge.exe "C:\path\to\image.png"
+piclist-bridge.exe "C:\path\to\image.png"
 
-# 示例
-PicListBridge.exe "D:\Documents\photo.jpg"
+# 指定配置文件
+piclist-bridge.exe -c "C:\path\to\config.toml" "image.png"
+
+# 启用详细日志
+piclist-bridge.exe -v "image.png"
+
+# 静默模式（无日志输出）
+piclist-bridge.exe --silent "image.png"
+
+# 查看版本
+piclist-bridge.exe --version
+
+# 查看帮助
+piclist-bridge.exe --help
 ```
 
 **输出**：
@@ -71,13 +96,46 @@ PicListBridge.exe "D:\Documents\photo.jpg"
 - 成功：输出图片 URL（如 `https://example.com/images/photo.jpg`）
 - 失败：输出错误信息到 stderr，返回非零退出码
 
-## 环境变量配置（可选）
+## 配置
 
-| 环境变量               | 说明                | 默认值         |
-| ------------------ | ----------------- | ----------- |
-| `PICLIST_API_HOST` | PicList HTTP 服务地址 | `127.0.0.1` |
-| `PICLIST_API_PORT` | PicList HTTP 服务端口 | `36677`     |
-| `PICLIST_API_KEY`  | 接口认证密钥（如已启用）      | 无           |
+### 配置文件位置
+
+| 平台    | 路径                                           |
+| ------- | ---------------------------------------------- |
+| Windows | `%APPDATA%\piclist-bridge\config.toml`         |
+| macOS   | `~/Library/Application Support/piclist-bridge/config.toml` |
+| Linux   | `~/.config/piclist-bridge/config.toml`          |
+
+### 配置文件示例
+
+```toml
+# PicList HTTP 服务地址
+api_host = "127.0.0.1"
+
+# PicList HTTP 服务端口
+api_port = 36677
+
+# 接口认证密钥（可选）
+# api_key = "your-api-key"
+
+# 上传超时时间（秒）
+timeout_secs = 120
+
+# 日志级别
+log_level = "info"
+```
+
+### 环境变量
+
+配置优先级：**命令行参数 > 环境变量 > 配置文件 > 默认值**
+
+| 环境变量             | 说明                   | 默认值      |
+| -------------------- | ---------------------- | ----------- |
+| `PICLIST_API_HOST`   | PicList HTTP 服务地址  | `127.0.0.1` |
+| `PICLIST_API_PORT`   | PicList HTTP 服务端口  | `36677`     |
+| `PICLIST_API_KEY`    | 接口认证密钥           | 无          |
+| `PICLIST_TIMEOUT`    | 上传超时时间（秒）     | `120`       |
+| `PICLIST_LOG_LEVEL`  | 日志级别               | `info`      |
 
 ### 设置环境变量
 
@@ -85,7 +143,7 @@ PicListBridge.exe "D:\Documents\photo.jpg"
 
 ```powershell
 $env:PICLIST_API_PORT = "36678"
-PicListBridge.exe "image.png"
+piclist-bridge.exe "image.png"
 ```
 
 **永久设置（用户级别）**：
@@ -94,29 +152,19 @@ PicListBridge.exe "image.png"
 [Environment]::SetEnvironmentVariable("PICLIST_API_PORT", "36678", "User")
 ```
 
-**Windows 设置界面**：
-
-1. 右键「此电脑」→ 属性 → 高级系统设置
-2. 环境变量 → 用户变量 → 新建
-3. 变量名：`PICLIST_API_PORT`，变量值：`36678`
-
 ## 编译指南
 
 ### 环境准备
 
-- **.NET 10 SDK** 或更高版本
-- **Visual Studio 2022** 或 **Visual Studio Build Tools**
-- **C++ 工作负载**（AOT 编译必需）：
-  - 桌面开发用 C++
-  - MSVC v143 - VS 2022 C++ x64/x86 生成工具
+- **Rust 工具链**（1.70 或更高版本）
+- **Cargo**（Rust 包管理器）
 
-### 安装 C++ 工具链
+### 安装 Rust
 
-通过 Visual Studio Installer 安装：
-
-```
-工作负载 → 使用 C++ 的桌面开发 ✓
-单个组件 → MSVC v143 - VS 2022 C++ x64/x86 生成工具 ✓
+```powershell
+# Windows (使用 rustup)
+Invoke-WebRequest -Uri https://win.rustup.rs/x86_64 -OutFile rustup-init.exe
+.\rustup-init.exe -y
 ```
 
 ### 编译步骤
@@ -128,70 +176,55 @@ git clone https://github.com/tabortao/PicListBridge.git
 cd PicListBridge
 ```
 
-#### 2. AOT 编译（推荐）
+#### 2. 编译 Release 版本
 
 ```powershell
-dotnet publish -c Release -r win-x64 -o .\publish-aot
+cargo build --release
 ```
 
 编译输出：
 
-- `PicListBridge.exe` - 单文件可执行程序（约 3-5MB）
-- 无需 .NET 运行时即可运行
+- `target/release/piclist-bridge.exe` - Windows 可执行程序
 
-#### 3. 框架依赖编译（体积更小，需安装 .NET 10）
-
-修改 `PicListBridge.csproj`：
-
-```xml
-<PublishAot>false</PublishAot>
-<SelfContained>false</SelfContained>
-```
-
-然后编译：
+#### 3. 优化体积（可选）
 
 ```powershell
-dotnet publish -c Release -r win-x64 --self-contained false -o .\publish
+cargo build --profile release-small
 ```
 
-### 编译配置说明
+### 交叉编译
 
-**PicListBridge.csproj** 关键配置项：
+```powershell
+# 添加目标平台
+rustup target add x86_64-apple-darwin
+rustup target add x86_64-unknown-linux-gnu
 
-```xml
-<PropertyGroup>
-    <!-- 目标框架 -->
-    <TargetFramework>net10.0</TargetFramework>
+# 编译 macOS 版本
+cargo build --release --target x86_64-apple-darwin
 
-    <!-- AOT 编译 -->
-    <PublishAot>true</PublishAot>
-
-    <!-- 单文件发布 -->
-    <PublishSingleFile>true</PublishSingleFile>
-
-    <!-- 自包含（打包运行时） -->
-    <SelfContained>true</SelfContained>
-
-    <!-- 目标平台 -->
-    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
-
-    <!-- 不变全球化（减小体积） -->
-    <InvariantGlobalization>true</InvariantGlobalization>
-</PropertyGroup>
+# 编译 Linux 版本
+cargo build --release --target x86_64-unknown-linux-gnu
 ```
 
 ## 项目结构
 
 ```
 PicListBridge/
-├── PicListBridge.cs          # 主程序源码
-├── PicListBridge.csproj      # 项目配置文件
-├── README.md                 # 本文件
-├── publish-aot/              # AOT 编译输出目录
-│   └── PicListBridge.exe     # 最终可执行文件
-└── docs/                     # 文档目录
-    └── Reference/
-        └── uploader.ts       # Marktext 上传器参考实现
+├── Cargo.toml              # Rust 项目配置
+├── Cargo.lock              # 依赖锁定文件
+├── README.md               # 本文件
+├── config.example.toml     # 配置文件示例
+├── src/
+│   ├── main.rs             # 程序入口
+│   ├── config.rs           # 配置管理
+│   ├── logger.rs           # 日志初始化
+│   └── api/
+│       ├── mod.rs
+│       ├── client.rs       # HTTP 客户端
+│       └── response.rs     # API 响应定义
+└── target/
+    └── release/
+        └── piclist-bridge.exe  # 最终可执行文件
 ```
 
 ## 工作原理
@@ -217,7 +250,7 @@ Marktext → CLI 调用 → PicListBridge → HTTP API → PicList → 图床服
 
 #### 1. 上传超时
 
-**现象**：`Upload timed out (60 seconds)`
+**现象**：`Upload timed out after 120 seconds`
 
 **原因**：
 
@@ -228,11 +261,11 @@ Marktext → CLI 调用 → PicListBridge → HTTP API → PicList → 图床服
 
 - 检查 PicList 的图床配置
 - 检查网络连接
-- 调整超时时间（修改源码中的 `client.Timeout`）
+- 调整超时时间（修改配置文件中的 `timeout_secs`）
 
 #### 2. 无法连接到 PicList
 
-**现象**：`Cannot connect to PicList server`
+**现象**：`Failed to send upload request`
 
 **原因**：
 
@@ -263,33 +296,37 @@ Invoke-WebRequest -Uri "http://127.0.0.1:36677/heartbeat" -UseBasicParsing
 - 检查图床配置
 - 确认 API 密钥正确（如启用）
 
-#### 4. AOT 编译失败
+#### 4. 配置文件未生效
 
-**现象**：`Platform linker not found`
+**现象**：配置更改后未生效
 
-**原因**：未安装 C++ 工具链
+**解决**：
 
-**解决**：安装 Visual Studio 的「使用 C++ 的桌面开发」工作负载
+- 检查配置文件路径是否正确
+- 检查配置文件格式是否为有效的 TOML
+- 使用 `-v` 参数启用详细日志查看加载的配置
 
 ## 技术细节
 
 ### 使用的技术栈
 
-- **.NET 10** - 目标框架
-- **Native AOT** - 原生编译，无运行时依赖
-- **HttpClient** - HTTP 通信
-- **System.Text.Json** - JSON 解析
+- **Rust** - 编程语言
+- **Tokio** - 异步运行时
+- **Reqwest** - HTTP 客户端
+- **Serde** - JSON 序列化/反序列化
+- **Clap** - 命令行参数解析
+- **Tracing** - 结构化日志
 
 ### 支持的图片格式
 
-| 格式   | Content-Type  |
-| ---- | ------------- |
-| JPEG | image/jpeg    |
-| PNG  | image/png     |
-| GIF  | image/gif     |
-| WebP | image/webp    |
-| BMP  | image/bmp     |
-| SVG  | image/svg+xml |
+| 格式   | Content-Type   |
+| ------ | -------------- |
+| JPEG   | image/jpeg     |
+| PNG    | image/png      |
+| GIF    | image/gif      |
+| WebP   | image/webp     |
+| BMP    | image/bmp      |
+| SVG    | image/svg+xml  |
 
 ## 许可证
 

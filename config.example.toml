@@ -1,0 +1,20 @@
+# PicListBridge 配置文件示例
+# 将此文件复制到以下位置：
+#   Windows: %APPDATA%\piclist-bridge\config.toml
+#   macOS: ~/Library/Application Support/piclist-bridge/config.toml
+#   Linux: ~/.config/piclist-bridge/config.toml
+
+# PicList HTTP 服务地址（默认：127.0.0.1）
+api_host = "127.0.0.1"
+
+# PicList HTTP 服务端口（默认：36677）
+api_port = 36677
+
+# 接口认证密钥（如果 PicList 启用了认证）
+# api_key = "your-api-key-here"
+
+# 上传超时时间（秒，默认：120）
+timeout_secs = 120
+
+# 日志级别（trace, debug, info, warn, error，默认：info）
+log_level = "info"
