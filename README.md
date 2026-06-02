@@ -1,4 +1,4 @@
-# PicListBridge (Rust 版本)
+# PicListBridge
 
 一个用于连接 Marktext 编辑器与 PicList 图床工具的 CLI 桥接程序，使用 Rust 编写，支持将本地图片通过 PicList 上传到云端图床。
 
