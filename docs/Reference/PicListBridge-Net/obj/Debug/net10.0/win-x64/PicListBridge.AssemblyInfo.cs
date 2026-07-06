@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("PicListBridge")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+7de4ab73d7839a6861b5827fa6eeff68c122e8ad")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+57a3e26ab1d6d64a81834da7671d8c958f715d60")]
 [assembly: System.Reflection.AssemblyProductAttribute("PicListBridge")]
 [assembly: System.Reflection.AssemblyTitleAttribute("PicListBridge")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

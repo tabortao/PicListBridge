@@ -1,10 +1,10 @@
 # PicListBridge
 
-一个用于连接 Marktext 编辑器与 PicList 图床工具的 CLI 桥接程序，使用 Rust 编写，支持将本地图片通过 PicList 上传到云端图床。
+一个用于连接 Marktext / horseMD 等 Markdown 编辑器与 PicList 图床工具的 CLI 桥接程序，使用 Rust 编写，支持将本地图片通过 PicList 上传到云端图床。
 
 ## 简介
 
-**PicListBridge** 是一个独立的命令行工具，作为 Marktext 的图片上传器（CLI Uploader）使用。它接收本地图片路径作为参数，调用 PicList 的 HTTP API 完成上传，并将返回的图片 URL 输出到标准输出，完美兼容 Marktext 的 CLI 上传接口规范。
+**PicListBridge** 是一个独立的命令行工具，可作为 Markdown 编辑器的图片上传器（CLI Uploader）使用。它接收本地图片路径作为参数，调用 PicList 的 HTTP API 完成上传，并将返回的图片 URL 输出到标准输出，兼容遵循标准 CLI 上传接口规范的编辑器（如 Marktext、horseMD）。
 
 ### 主要特性
 
@@ -53,23 +53,39 @@
 1. 打开 Marktext → 文件 → 偏好设置 → 图像
 2. 选择「上传图片」选项
 3. 上传服务选择 **Custom Command**
-4. 命令输入框填入 piclist-bridge 的完整路径：
+4. 命令输入框填入 PicListBridge 的完整路径：
 
 ```
-C:\Path\To\piclist-bridge.exe
+C:\Path\To\PicListBridge.exe
 ```
 
 > ⚠️ **注意**：Marktext 只接受单一路径，不支持带参数的命令。
 
-### 3. 使用方式
+### 3. horseMD 配置
 
-配置完成后，在 Marktext 中：
+[horseMD](https://github.com/BND-1/horseMD) 同样支持通过外部命令上传图片到图床，可将 PicListBridge 作为其图床上传命令使用。
+
+1. 打开 horseMD，进入「设置」页面
+2. 找到「图床上传命令」配置项
+3. 在命令输入框中填入 `PicListBridge.exe` 的完整路径，例如：
+
+```
+C:\Path\To\PicListBridge.exe
+```
+
+4. 保存设置后，在 horseMD 中粘贴或上传图片时，程序会自动调用 PicListBridge，将图片通过 PicList 上传到已配置的图床，并返回图片的公网 URL
+
+> 💡 **提示**：该用法与 Marktext 类似，horseMD 同样只接受单一可执行文件路径，不支持带参数的命令。如需自定义配置（端口、API Key 等），请直接修改 PicListBridge 的配置文件（参见下文「配置」章节）。
+
+### 4. 使用方式
+
+配置完成后，在 Marktext / horseMD 中：
 
 - 直接粘贴图片 → 自动调用 PicListBridge 上传
 - 拖拽图片到编辑器 → 自动上传并替换为图床 URL
 - 使用快捷键 `Ctrl+Shift+U` 上传当前图片
 
-### 4. 命令行直接调用
+### 5. 命令行直接调用
 
 ```powershell
 # 基本用法
@@ -230,19 +246,19 @@ PicListBridge/
 ## 工作原理
 
 ```
-Marktext → CLI 调用 → PicListBridge → HTTP API → PicList → 图床服务
-                                              ↓
-                                        返回图片 URL
+Marktext / horseMD → CLI 调用 → PicListBridge → HTTP API → PicList → 图床服务
+                                                        ↓
+                                                  返回图片 URL
 ```
 
-1. **Marktext** 检测到图片上传需求
+1. **Marktext / horseMD** 检测到图片上传需求
 2. 调用配置的 CLI 命令，传入图片本地路径
 3. **PicListBridge** 读取图片文件
 4. 通过 HTTP POST 请求发送到 PicList 的 `/upload` 接口
 5. **PicList** 将图片上传到配置的图床
 6. 返回图片的公网 URL
 7. **PicListBridge** 将 URL 输出到 stdout
-8. **Marktext** 将图片链接替换为图床 URL
+8. **Marktext / horseMD** 将图片链接替换为图床 URL
 
 ## 故障排除
 
@@ -339,8 +355,9 @@ MIT License
 ## 相关项目
 
 - [Marktext](https://github.com/marktext/marktext) - 简洁优雅的 Markdown 编辑器
+- [horseMD](https://github.com/BND-1/horseMD) - 适用于本项目的 Markdown 编辑器，支持自定义图床上传命令
 - [PicList](https://github.com/Kuingsmile/PicList) - 高效的云存储和图床管理工具
 
 ---
 
-**Made with ❤️ for Marktext + PicList users**
+**Made with ❤️ for Marktext / horseMD + PicList users**
